@@ -4,7 +4,6 @@ from collections.abc import Callable
 
 import numpy as np
 from matplotlib import __version__ as mpl_version
-from matplotlib import get_backend
 from matplotlib.colors import TABLEAU_COLORS, XKCD_COLORS, to_rgba_array
 from matplotlib.path import Path
 from matplotlib.pyplot import close, ioff, subplots
@@ -13,6 +12,7 @@ from numpy import asanyarray, asarray, max, min
 
 from .controller import gogogo_controls, prep_scalars
 from .helpers import (
+    _ipympl_backend,
     callable_else_value_no_cast,
     create_slider_format_dict,
     gogogo_figure,
@@ -521,7 +521,7 @@ class image_segmenter:
             print("*lineprops* is deprecated in matplotlib 3.7+,  please use *props*")
             props = {"color": "black", "linewidth": 1, "alpha": 0.8}
 
-        useblit = False if "ipympl" in get_backend().lower() else True
+        useblit = not _ipympl_backend()
         button_dict = {"left": 1, "middle": 2, "right": 3}
         if isinstance(pan_mousebutton, str):
             pan_mousebutton = button_dict[pan_mousebutton.lower()]

@@ -1,8 +1,15 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import pytest
 from matplotlib.figure import Figure
 
-from mpl_interactions.helpers import sca, update_datalim_from_bbox, update_datalim_from_xy
+from mpl_interactions import helpers
+from mpl_interactions.helpers import (
+    notebook_backend,
+    sca,
+    update_datalim_from_bbox,
+    update_datalim_from_xy,
+)
 
 
 def test_bbox_update():
@@ -52,3 +59,20 @@ def test_sca():
 
     # this shouldn't fail
     sca(ax)
+
+
+@pytest.mark.parametrize(
+    "backend, expected",
+    [
+        ("module://ipympl.backend_nbagg", True),
+        ("ipympl", True),
+        ("widget", True),
+        ("nbAgg", True),
+        ("agg", False),
+        ("qtagg", False),
+    ],
+)
+def test_notebook_backend(monkeypatch, backend, expected):
+    # matplotlib >= 3.11 reports the selected alias, e.g. "widget" for %matplotlib widget
+    monkeypatch.setattr(helpers, "get_backend", lambda: backend)
+    assert notebook_backend() is expected

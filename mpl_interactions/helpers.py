@@ -94,12 +94,19 @@ def update_datalim_from_xy(ax, x, y, stretch_x=True, stretch_y=True):
     _update_limits(ax, *decompose_bbox(ax.dataLim), x0_, y0_, x1_, y1_, stretch_x, stretch_y)
 
 
+def _ipympl_backend():
+    """Return True if the backend is ipympl, otherwise False."""
+    backend = get_backend().lower()
+    # Matplotlib >= 3.11 reports the alias that was selected, so ``%matplotlib widget``
+    # gives "widget" rather than "module://ipympl.backend_nbagg".
+    return "ipympl" in backend or backend == "widget"
+
+
 def notebook_backend():
     """Return True if the backend is ipympl or nbagg, otherwise False."""
-    backend = get_backend().lower()
-    if "ipympl" in backend:
+    if _ipympl_backend():
         return True
-    elif backend == "nbAgg".lower():
+    elif get_backend().lower() == "nbAgg".lower():
         return True
     return False
 
